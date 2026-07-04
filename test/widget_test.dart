@@ -1,30 +1,37 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
 import 'package:visit_libya_mobile/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets(
+    'Visit Libya splash screen opens the home screen',
+    (WidgetTester tester) async {
+      // تشغيل التطبيق
+      await tester.pumpWidget(const VisitLibyaApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+      // التأكد من ظهور شاشة البداية
+      expect(find.text('VISIT LIBYA'), findsOneWidget);
+      expect(find.text('اكتشف ليبيا… بذكاء'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+      // تجاوز مدة Splash والانتقال إلى Home
+      await tester.pump(const Duration(milliseconds: 1900));
+      await tester.pumpAndSettle();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-  });
+      // التأكد من تحميل الصفحة الرئيسية
+      expect(find.text('أهلاً بك في ليبيا 🇱🇾'), findsOneWidget);
+      expect(find.text('اكتشف وجهتك القادمة'), findsOneWidget);
+
+      // التمرير حتى بطاقة المرشد الذكي
+      await tester.scrollUntilVisible(
+        find.text('مرشد ليبيا الذكي'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+      await tester.pumpAndSettle();
+
+      // التأكد من ظهور البطاقة بعد التمرير
+      expect(find.text('مرشد ليبيا الذكي'), findsOneWidget);
+    },
+  );
 }
